@@ -1,0 +1,56 @@
+package web.financialmanagement.controller;
+
+import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import web.financialmanagement.core.web.notification.NotificacaoSweetAlert2;
+import web.financialmanagement.core.web.notification.TipoNotificacaoSweetAlert2;
+import web.financialmanagement.dto.user.UserCreateRequest;
+import web.financialmanagement.model.UserRole;
+import web.financialmanagement.service.UserService;
+
+@Controller
+@RequestMapping("/users")
+public class UserController {
+    private static final Logger logger = LoggerFactory.getLogger(UserController.class);
+
+    private final UserService userService;
+
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping("/new")
+    public String openCreateForm(UserCreateRequest request, Model model, HtmxRequest htmxRequest) {
+        model.addAttribute("roles", UserRole.values());
+
+        return htmxRequest.isHtmxRequest() ? "users/create :: formulario" : "users/create";
+    }
+
+    @PostMapping
+    public String create(@Valid UserCreateRequest request,
+                         BindingResult result,
+                         Model model,
+                         RedirectAttributes attributes,
+                         HtmxRequest htmxRequest) {
+        if (result.hasErrors()) {
+            logger.info("Invalid user: {}", result.getFieldErrors());
+            model.addAttribute("roles", UserRole.values());
+            return htmxRequest.isHtmxRequest() ? "users/create :: formulario" : "users/create";
+        }
+
+        userService.save(request);
+        attributes.addFlashAttribute("notificacaoSA2",
+                new NotificacaoSweetAlert2("Usuário cadastrado com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+
+        return "redirect:htmx:location:/users/new";
+    }
+}
