@@ -77,7 +77,7 @@ class AppVacinacao {
     static lerCsrfDoHTML() {
         const tokenMeta = document.querySelector('meta[name="_csrf"]');
         const headerMeta = document.querySelector('meta[name="_csrf_header"]');
-        if (tokenMeta && headerMeta) {
+        if (tokenMeta?.content && headerMeta?.content) {
             this.csrfData.token = tokenMeta.content;
             this.csrfData.header = headerMeta.content;
         }
@@ -90,15 +90,14 @@ class AppVacinacao {
                 this.atualizarComponentes(elt);
             });
 
-            htmx.on("htmx:after:swap", (evt) => {
-                console.log("[DEBUG] htmx:after:swap disparado.");
-                // Lógica de Captura do CSRF (vinda da resposta)
-                if (evt.detail.xhr) {
+            htmx.on("htmx:after:request", (evt) => {
+                const headers = evt.detail?.ctx?.response?.headers;
+                if (headers) {
                     let header = "X-CSRF-TOKEN";
-                    let token = evt.detail.xhr.getResponseHeader(header);
+                    let token = headers.get(header);
                     if (token == null) {
                         header = "X-XSRF-TOKEN";
-                        token = evt.detail.xhr.getResponseHeader(header);
+                        token = headers.get(header);
                     }
                     if (token) {
                         this.csrfData.header = header;
@@ -108,46 +107,27 @@ class AppVacinacao {
             });
         }
 
-        // document.body.addEventListener("htmx:config:request", (evt) => {
-        //     evt.detail.headers["accept"] = "text/html-partial";
-        //     if (evt.detail.verb !== "get") {
-        //         if (this.csrfData.header != null && this.csrfData.token != null) {
-        //             evt.detail.headers[this.csrfData.header] = this.csrfData.token;
-        //         }
-        //     }
-        //     // Converte datas para ISO e remove formatações de números antes do envio
-        //     this._normalizarParametrosParaEnvio(evt.detail.parameters);
-        // });
-
         document.body.addEventListener("htmx:config:request", (evt) => {
-            // Suporta tanto o HTMX com contexto (ctx) quanto o HTMX padrão
-            const ctx = evt.detail.ctx;
-            const request = ctx ? ctx.request : null;
-            const headers = request ? request.headers : evt.detail.headers;
-            const verb = (request ? request.method : evt.detail.verb || "").toLowerCase();
+            const request = evt.detail.ctx.request;
+            const headers = request.headers;
+            const verb = (request.method || "").toLowerCase();
 
             if (headers) {
                 headers["accept"] = "text/html-partial";
                 if (verb !== "get") {
-                    if (this.csrfData.header != null && this.csrfData.token != null) {
+                    if (this.csrfData.header && this.csrfData.token) {
                         headers[this.csrfData.header] = this.csrfData.token;
                     }
                 }
             }
 
-            // 1. Se for HTMX com FormData (como o seu htmx.min.js atual)
-            if (request && request.body instanceof FormData) {
+            if (request.body instanceof FormData) {
                 for (const [key, val] of Array.from(request.body.entries())) {
                     const valLimpo = this._sanitizarValor(val);
                     if (valLimpo !== val) {
                         request.body.set(key, valLimpo);
                     }
                 }
-            }
-
-            // 2. Se for HTMX padrão com objeto de parâmetros
-            if (evt.detail.parameters) {
-                this._normalizarParametrosParaEnvio(evt.detail.parameters);
             }
         });
 
@@ -179,7 +159,11 @@ class AppVacinacao {
 
         inputs.forEach((input) => {
             if (typeof SimpleMaskMoney !== 'undefined') {
-                SimpleMaskMoney.setMask(input, this.CONFIG.maskMoney);
+                const allowNegative = input.dataset.negative === "true";
+                SimpleMaskMoney.setMask(input, {
+                    ...this.CONFIG.maskMoney,
+                    allowNegative: allowNegative
+                });
             }
             input.classList.remove("componentemoney");
         });
@@ -453,11 +437,13 @@ class AppVacinacao {
         inputs.forEach(input => {
             const isDecimal = input.dataset.decimal === "true";
             const showGroups = input.dataset.groups === "true";
+            const allowNegative = input.dataset.negative === "true";
 
             // Formatação inicial quando a página carrega
             const formatar = (valor) => {
                 if (!valor) return "";
-                let v = valor.toString();
+                let v = valor.toString().trim();
+                const isNeg = allowNegative && v.startsWith("-");
 
                 // 1. O valor já veio com vírgula do Spring (ex: 1.234,56)?
                 if (v.includes(',')) {
@@ -480,7 +466,7 @@ class AppVacinacao {
                     v = partes.join(',');
                 }
 
-                return v;
+                return (isNeg ? "-" : "") + v;
             };
 
             if (input.value) {
@@ -489,7 +475,10 @@ class AppVacinacao {
 
             // Máscara enquanto o aluno digita
             input.addEventListener("input", (e) => {
-                let v = e.target.value.replace(/[^0-9,]/g, ""); // Permite só números e vírgula
+                let raw = e.target.value;
+                const isNeg = allowNegative && raw.startsWith("-");
+
+                let v = raw.replace(/[^0-9,]/g, ""); // Permite só números e vírgula
 
                 // Impede mais de uma vírgula
                 if ((v.match(/,/g) || []).length > 1) {
@@ -506,7 +495,7 @@ class AppVacinacao {
                     partes[0] = partes[0].replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
                     v = partes.join(',');
                 }
-                e.target.value = v;
+                e.target.value = (isNeg ? "-" : "") + v;
             });
         });
     }
@@ -526,10 +515,9 @@ class AppVacinacao {
 
     static _dispararSweetAlert(e) {
         e.preventDefault();
-        const mensagem = e.target.getAttribute('hx-confirm') || "Deseja confirmar esta ação?";
+        const mensagem = e.detail?.ctx?.confirm || e.target.getAttribute('hx-confirm') || "Deseja confirmar esta ação?";
         Swal.fire({
             title: AppVacinacao.CONFIG.texto.tituloConfirm,
-            // text: e.detail.question,
             text: mensagem,
             icon: "warning",
             showCancelButton: true,
@@ -538,8 +526,8 @@ class AppVacinacao {
             confirmButtonColor: "#3085d6",
         }).then((result) => {
             if (result.isConfirmed) {
-                e.detail.issueRequest(true);
-            } else if (typeof e.detail.dropRequest === "function") {
+                e.detail.issueRequest();
+            } else {
                 e.detail.dropRequest();
             }
         });
@@ -571,13 +559,13 @@ class AppVacinacao {
             return `${ano}-${mes}-${dia}`;
         }
 
-        // 2. Dinheiro ou Decimal BR (ex: 1.234,56 ou 12,50) -> Float puro (1234.56 ou 12.50)
-        if (/^\d{1,3}(\.\d{3})*,\d{1,2}$/.test(val)) {
+        // 2. Dinheiro ou Decimal BR (ex: 1.234,56 ou -1.234,56 ou 12,50) -> Float puro (1234.56 ou -1234.56)
+        if (/^-?\d{1,3}(\.\d{3})*,\d+$/.test(val) || /^-?\d+,\d+$/.test(val)) {
             return val.replace(/\./g, "").replace(",", ".");
         }
 
-        // 3. Inteiro com separador de milhar (ex: código "1.234") -> Inteiro puro ("1234")
-        if (/^\d{1,3}(\.\d{3})+$/.test(val)) {
+        // 3. Inteiro com separador de milhar (ex: código "1.234" ou "-1.234") -> Inteiro puro ("1234" ou "-1234")
+        if (/^-?\d{1,3}(\.\d{3})+$/.test(val)) {
             return val.replace(/\./g, "");
         }
 
@@ -587,18 +575,6 @@ class AppVacinacao {
         }
 
         return val;
-    }
-
-    static _normalizarParametrosParaEnvio(params) {
-        if (!params) return;
-        for (const key in params) {
-            const valor = params[key];
-            if (Array.isArray(valor)) {
-                params[key] = valor.map(v => this._sanitizarValor(v));
-            } else {
-                params[key] = this._sanitizarValor(valor);
-            }
-        }
     }
 
     static prepararBusca(container = document) {
