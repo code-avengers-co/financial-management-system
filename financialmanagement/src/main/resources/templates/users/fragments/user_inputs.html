@@ -1,0 +1,7 @@
+<th:block th:fragment="campos" xmlns:th="http://www.thymeleaf.org">
+    <div th:replace="~{components/forms :: inputTexto(textoLabel='Nome', nomeAtributo='name', isValidado=true)}"></div>
+    <div th:replace="~{components/forms :: inputEmail(textoLabel='E-mail', nomeAtributo='email', isValidado=true)}"></div>
+    <div th:replace="~{components/forms :: inputSenha(textoLabel='Senha', nomeAtributo='password', isValidado=true)}"></div>
+    <div th:replace="~{components/forms :: inputRadio(textoLabelGroup='Papel', nomeAtributo='role',
+         listaOpcoes=${roles}, propLabel='description', isValidado=true)}"></div>
+</th:block>
