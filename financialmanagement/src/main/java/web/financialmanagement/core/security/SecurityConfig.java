@@ -30,7 +30,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(configurer -> configurer
-                        .requestMatchers("/favicon.ico", "/css/**", "/js/**", "/images/**", "/layout/**", "/components/**")
+                        .requestMatchers("/favicon.ico", "/css/**", "/js/**", "/images/**", "/layout/**", "/components/**",
+                                "/login-error", "/error")
                         .permitAll()
                         .requestMatchers("/categories/**", "/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
