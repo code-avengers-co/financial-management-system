@@ -44,12 +44,13 @@ public class UserService {
         return user;
     }
 
+    
     public Page<UserResponse> search(UserSearchRequest request, Pageable pageable) {
-        String name = request.name() == null || request.name().isBlank()
-                ? null : request.name().trim();
+        String name = request.name() == null
+                ? "" : request.name().trim();
 
-        String email = request.email() == null || request.email().isBlank()
-                ? null : request.email().trim();
+        String email = request.email() == null
+                ? "" : request.email().trim();
 
         return userRepository.search(name, email, request.role(), pageable)
                 .map(user -> new UserResponse(
@@ -60,4 +61,5 @@ public class UserService {
                         user.isActive()
                 ));
     }
+
 }

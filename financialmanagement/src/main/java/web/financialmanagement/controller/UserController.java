@@ -51,9 +51,10 @@ public class UserController {
 
         model.addAttribute("page", new PageWrapper<>(page, httpRequest));
         model.addAttribute("roles", UserRole.values());
+        model.addAttribute("userSearchRequest", request);
 
         return htmxRequest.isHtmxRequest() 
-        ? "user/list :: conteudo" : "users/list";
+        ? "users/list :: conteudo" : "users/list";
     }
     
 
