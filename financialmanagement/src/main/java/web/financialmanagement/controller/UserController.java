@@ -25,6 +25,10 @@ import org.springframework.data.web.SortDefault;
 import web.financialmanagement.core.web.pagination.PageWrapper;
 import web.financialmanagement.dto.user.UserSearchRequest;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
 
 @Controller
 @RequestMapping("/users")
@@ -82,5 +86,51 @@ public class UserController {
                 new NotificacaoSweetAlert2("Usuário cadastrado com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
 
         return "redirect:htmx:location:/users/new";
+    }
+
+    @DeleteMapping("/{id}")
+    public String deactivate(
+            @PathVariable Long id,
+            RedirectAttributes attributes) {
+
+        boolean deactivated = userService.deactivate(id);
+
+        if (deactivated) {
+            attributes.addFlashAttribute(
+                "notificacaoSA2",
+                new NotificacaoSweetAlert2(
+                    "Usuário desativado com sucesso",
+                    TipoNotificacaoSweetAlert2.SUCCESS
+                )
+            );
+        } else {
+            attributes.addFlashAttribute(
+                "notificacaoSA2",
+                new NotificacaoSweetAlert2(
+                    "Você não pode desativar sua própria conta",
+                    TipoNotificacaoSweetAlert2.WARNING
+                )
+            );
+        }
+
+        return "redirect:htmx:location:/users";
+    }
+
+    @PutMapping("/{id}/activate")
+    public String activate(
+            @PathVariable Long id,
+            RedirectAttributes attributes) {
+
+        userService.activate(id);
+
+        attributes.addFlashAttribute(
+            "notificacaoSA2",
+            new NotificacaoSweetAlert2(
+                "Usuário reativado com sucesso",
+                TipoNotificacaoSweetAlert2.SUCCESS
+            )
+        );
+
+        return "redirect:htmx:location:/users";
     }
 }
