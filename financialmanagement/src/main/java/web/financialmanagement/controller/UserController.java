@@ -17,6 +17,15 @@ import web.financialmanagement.dto.user.UserCreateRequest;
 import web.financialmanagement.model.UserRole;
 import web.financialmanagement.service.UserService;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
+import web.financialmanagement.core.web.pagination.PageWrapper;
+import web.financialmanagement.dto.user.UserSearchRequest;
+
+
 @Controller
 @RequestMapping("/users")
 public class UserController {
@@ -27,6 +36,26 @@ public class UserController {
     public UserController(UserService userService) {
         this.userService = userService;
     }
+
+    @GetMapping
+    public String search(
+        UserSearchRequest request,
+        Model model,
+        @PageableDefault(size = 7)
+        @SortDefault(sort = "name", direction = Sort.Direction.ASC)
+        Pageable pageable,
+        HttpServletRequest httpRequest,
+        HtmxRequest htmxRequest
+    ) {
+        var page = userService.search(request, pageable);
+
+        model.addAttribute("page", new PageWrapper<>(page, httpRequest));
+        model.addAttribute("roles", UserRole.values());
+
+        return htmxRequest.isHtmxRequest() 
+        ? "user/list :: conteudo" : "users/list";
+    }
+    
 
     @GetMapping("/new")
     public String openCreateForm(UserCreateRequest request, Model model, HtmxRequest htmxRequest) {
