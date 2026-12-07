@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+      layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no"/>
+    <title>Relatório Mensal</title>
+</head>
+
+<body>
+<!-- conteudo principal -->
+<main layout:fragment="conteudo" th:fragment="conteudo" id="main" class="flex flex-col align-middle w-full">
+
+    <h3 class="text-xl md:text-3xl mt-10 ms-16">Relatório Mensal</h3>
+    <p class="mt-2 ms-16 text-gray-500">Receitas e despesas do mês por categoria, com os lançamentos de cada uma.</p>
+
+    <form th:action="@{/reports/monthly/pdf}" method="get" th:object="${monthlyReportRequest}" class="md:w-1/2 mt-6 ms-16">
+        <div class="grid md:grid-cols-2 gap-x-4">
+            <div>
+                <div th:replace="~{components/forms :: selectNormal(textoLabel='Mês', nomeAtributo='month',
+                     listaOpcoes=${months}, propValue='number', propLabel='name',
+                     valorAtributo=${monthlyReportRequest.month})}"></div>
+            </div>
+            <div>
+                <div th:replace="~{components/forms :: inputNumero(textoLabel='Ano', nomeAtributo='year',
+                     valorAtributo=${monthlyReportRequest.year}, isDecimal=false, showGroups=false)}"></div>
+            </div>
+        </div>
+
+        <button type="submit"
+                class="mt-8 py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200">
+            Gerar PDF
+        </button>
+    </form>
+</main>
+<!-- !conteudo principal -->
+</body>
+
+</html>
