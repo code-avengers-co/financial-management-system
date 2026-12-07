@@ -65,11 +65,10 @@ public class UserService {
     @Transactional
     public boolean deactivate(Long id) {
         User user = userRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+            .orElseThrow(() -> new EntidadeNaoEncontradaException("Usuário não encontrado"));
 
         User currentUser = findCurrentUser();
 
-        // Impede que o administrador desative a própria conta
         if (user.getId().equals(currentUser.getId())) {
             return false;
         }
@@ -83,7 +82,7 @@ public class UserService {
     @Transactional
     public void activate(Long id) {
         User user = userRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+            .orElseThrow(() -> new EntidadeNaoEncontradaException("Usuário não encontrado"));
 
         user.setActive(true);
         userRepository.save(user);
