@@ -11,7 +11,8 @@ O sistema permite que cada usuário registre receitas e despesas em suas contas,
 - **Etapa 3** (mapeamento objeto-relacional com JPA): entregue.
 - **Etapa 4** (CRUD de `Category` e migrações com Flyway): entregue.
 - **Etapa 5** (lógica de negócio: contas, lançamentos, orçamentos e painel): entregue.
-- **Etapa 6** (segurança, cadastro de usuários e HTTPS): próxima.
+- **Etapa 6** (segurança, cadastro de usuários e HTTPS): entregue.
+- **Etapa 7** (relatório PDF com sub-relatório): próxima.
 
 ## Modelo de domínio
 
@@ -60,21 +61,7 @@ cd financialmanagement
 ./mvnw spring-boot:run
 ```
 
-Acesse http://localhost:8080. As tabelas são criadas pelas migrações do Flyway (`financialmanagement/src/main/resources/db/migration`) quando a aplicação sobe.
-
-Enquanto o login não existe (Etapa 6), o sistema usa um usuário de teste fixo. Depois da primeira execução, insira esse usuário no banco `financialdb`:
-
-```sql
-INSERT INTO users (name, email, hash_password, role, active)
-VALUES ('Usuário Teste', 'usuario@teste.com', '123', 'USER', true);
-```
-
-A página inicial é o **Painel**, com as receitas, as despesas e o resultado do mês, o saldo das contas e a situação dos orçamentos. O menu lateral tem:
-
-- **Conta**: cadastro, pesquisa, alteração e remoção de contas, com o saldo atual (saldo inicial + receitas − despesas).
-- **Lançamento**: receitas e despesas, com pesquisa por mês, ano e conta.
-- **Orçamento**: limite de gasto por categoria, mês e ano, com o gasto e a situação (dentro do limite, perto do limite a partir de 80% ou estourado acima de 100%).
-- **Categoria**: cadastro, pesquisa, alteração e remoção de categorias.
+Acesse https://localhost:8443. O certificado HTTPS é autoassinado, então o navegador mostra um aviso de conexão não segura: clique em "Avançado" e continue. As tabelas são criadas pelas migrações do Flyway (`financialmanagement/src/main/resources/db/migration`) quando a aplicação sobe.
 
 Se o banco `financialdb` já tinha tabelas criadas pelo Hibernate (até a Etapa 3), o Flyway não roda as migrações. Nesse caso, recrie o banco pelo usuário `postgres`:
 
@@ -83,7 +70,32 @@ DROP DATABASE financialdb WITH (FORCE);
 CREATE DATABASE financialdb OWNER appspring;
 ```
 
-### 3. Consultar o banco (opcional)
+### 3. Login
+
+A migração `V07` cria dois usuários. O login é pelo e-mail:
+
+| E-mail | Senha | Papel |
+|---|---|---|
+| `admin@teste.com` | `Admin123@` | ADMIN |
+| `usuario@teste.com` | `Usuario123@` | USER |
+
+As senhas ficam no banco como hash Argon2. Cada usuário só vê as próprias contas, lançamentos e orçamentos.
+
+| Ação | USER | ADMIN |
+|---|:---:|:---:|
+| Painel, contas, lançamentos e orçamentos | Sim | Sim |
+| CRUD de categorias | Não | Sim |
+| Cadastrar, pesquisar, desativar e reativar usuários | Não | Sim |
+
+A página inicial é o **Painel**, com as receitas, as despesas e o resultado do mês, o saldo das contas e a situação dos orçamentos. O menu lateral tem:
+
+- **Conta**: cadastro, pesquisa, alteração e remoção de contas, com o saldo atual (saldo inicial + receitas − despesas).
+- **Lançamento**: receitas e despesas, com pesquisa por mês, ano e conta.
+- **Orçamento**: limite de gasto por categoria, mês e ano, com o gasto e a situação (dentro do limite, perto do limite a partir de 80% ou estourado acima de 100%).
+- **Categoria** (só ADMIN): cadastro, pesquisa, alteração e remoção de categorias.
+- **Usuário** (só ADMIN): cadastro com nome, e-mail, senha e papel; pesquisa por nome, e-mail e papel; desativar e reativar. Um usuário desativado não consegue entrar, e o ADMIN não pode desativar a si mesmo.
+
+### 4. Consultar o banco (opcional)
 
 No DBeaver ou no pgAdmin, crie uma conexão PostgreSQL com host `localhost`, porta `5432`, banco `financialdb`, usuário `appspring` e senha `12345`.
 
