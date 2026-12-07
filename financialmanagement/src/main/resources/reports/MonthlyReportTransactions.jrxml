@@ -1,0 +1,67 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="MonthlyReportTransactions" language="java" pageWidth="555" pageHeight="842" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8e9041f4-650b-416b-9096-c409c05b1463">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="financialdb"/>
+	<style name="Base" default="true" fontName="DejaVu Sans" fontSize="10.0"/>
+	<parameter name="USER_ID" forPrompting="false" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[1L]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MONTH" forPrompting="false" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[11]]></defaultValueExpression>
+	</parameter>
+	<parameter name="YEAR" forPrompting="false" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2026]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CATEGORY_ID" forPrompting="false" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[8L]]></defaultValueExpression>
+	</parameter>
+	<query language="SQL"><![CDATA[SELECT t.transaction_date, t.description, a.name AS account_name, t.type, t.amount
+FROM public.transaction t
+JOIN public.account a ON a.id = t.id_account
+WHERE a.id_user = $P{USER_ID} AND a.active = true AND t.id_category = $P{CATEGORY_ID}
+  AND EXTRACT(MONTH FROM t.transaction_date) = $P{MONTH}
+  AND EXTRACT(YEAR FROM t.transaction_date) = $P{YEAR}
+ORDER BY t.transaction_date]]></query>
+	<field name="transaction_date" class="java.sql.Date"/>
+	<field name="description" class="java.lang.String"/>
+	<field name="account_name" class="java.lang.String"/>
+	<field name="type" class="java.lang.String"/>
+	<field name="amount" class="java.math.BigDecimal"/>
+	<columnHeader height="16">
+		<element kind="staticText" uuid="762d8a65-f085-4d82-a7b7-8bf8f6e829fe" x="20" y="0" width="75" height="16" fontSize="8.0" bold="true" forecolor="#555555">
+			<text><![CDATA[Data]]></text>
+		</element>
+		<element kind="staticText" uuid="76fe7ec1-0c17-4174-8bcd-f09205e38a53" x="95" y="0" width="180" height="16" fontSize="8.0" bold="true" forecolor="#555555">
+			<text><![CDATA[Descrição]]></text>
+		</element>
+		<element kind="staticText" uuid="86942ebe-127d-453e-925e-1c122d4a49ff" x="275" y="0" width="110" height="16" fontSize="8.0" bold="true" forecolor="#555555">
+			<text><![CDATA[Conta]]></text>
+		</element>
+		<element kind="staticText" uuid="c6895e0f-1183-4ddb-a2ea-60ce5c44ee74" x="385" y="0" width="70" height="16" fontSize="8.0" bold="true" forecolor="#555555">
+			<text><![CDATA[Tipo]]></text>
+		</element>
+		<element kind="staticText" uuid="fa736266-de43-4e39-907a-23713d74a9fd" x="455" y="0" width="100" height="16" fontSize="8.0" bold="true" forecolor="#555555" hTextAlign="Right">
+			<text><![CDATA[Valor]]></text>
+			<box rightPadding="4"/>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="16">
+			<element kind="textField" uuid="c5901196-d722-4e46-84ab-83d40c9e0b36" x="20" y="0" width="75" height="16" fontSize="9.0" pattern="dd/MM/yyyy">
+				<expression><![CDATA[$F{transaction_date}]]></expression>
+			</element>
+			<element kind="textField" uuid="051e51c0-d6b8-4d6c-af55-0ba36ce01a0e" x="95" y="0" width="180" height="16" fontSize="9.0" blankWhenNull="true">
+				<expression><![CDATA[$F{description}]]></expression>
+			</element>
+			<element kind="textField" uuid="2f37b10f-428f-444e-b857-a1e9112d9941" x="275" y="0" width="110" height="16" fontSize="9.0">
+				<expression><![CDATA[$F{account_name}]]></expression>
+			</element>
+			<element kind="textField" uuid="129f30bd-fc6b-424e-a004-e16bfc1dc1c7" x="385" y="0" width="70" height="16" fontSize="9.0">
+				<expression><![CDATA[$F{type}.equals("INCOME") ? "Receita" : "Despesa"]]></expression>
+			</element>
+			<element kind="textField" uuid="7c665087-4602-49b3-9478-7ad8b55647f6" x="455" y="0" width="100" height="16" fontSize="9.0" pattern="R$ #,##0.00" hTextAlign="Right">
+				<expression><![CDATA[$F{amount}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+		</band>
+	</detail>
+</jasperReport>
