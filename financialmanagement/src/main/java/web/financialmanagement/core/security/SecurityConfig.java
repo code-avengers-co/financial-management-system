@@ -31,7 +31,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(configurer -> configurer
                         .requestMatchers("/favicon.ico", "/css/**", "/js/**", "/images/**", "/layout/**", "/components/**",
-                                "/login-error", "/error")
+                                "/login", "/login-error", "/error")
                         .permitAll()
                         .requestMatchers("/categories/**", "/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
@@ -44,12 +44,10 @@ public class SecurityConfig {
                 .logout(logout -> logout.logoutUrl("/logout")
                         .logoutSuccessHandler((request, response, authentication) -> {
                             if ("true".equals(request.getHeader("HX-Request"))) {
-                                response.addHeader("HX-Trigger", "atualizarAuth");
-                                String hxLocationPayload = "{\"path\":\"/\", \"target\":\"#main\", \"swap\":\"outerHTML\"}";
-                                response.addHeader("HX-Location", hxLocationPayload);
+                                response.addHeader("HX-Redirect", "/login?logout");
                                 response.setStatus(HttpServletResponse.SC_OK);
                             } else {
-                                response.sendRedirect("/");
+                                response.sendRedirect("/login?logout");
                             }
                         }).invalidateHttpSession(true).deleteCookies("JSESSIONID"))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.ALWAYS))

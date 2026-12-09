@@ -12,7 +12,8 @@ O sistema permite que cada usuário registre receitas e despesas em suas contas,
 - **Etapa 4** (CRUD de `Category` e migrações com Flyway): entregue.
 - **Etapa 5** (lógica de negócio: contas, lançamentos, orçamentos e painel): entregue.
 - **Etapa 6** (segurança, cadastro de usuários e HTTPS): entregue.
-- **Etapa 7** (relatório PDF com sub-relatório): próxima.
+- **Etapa 7** (relatório PDF com sub-relatório): entregue.
+- **Etapa 8** (apresentação do sistema funcionando): 11/12/2026.
 
 ## Modelo de domínio
 
@@ -84,6 +85,7 @@ As senhas ficam no banco como hash Argon2. Cada usuário só vê as próprias co
 | Ação | USER | ADMIN |
 |---|:---:|:---:|
 | Painel, contas, lançamentos e orçamentos | Sim | Sim |
+| Relatório mensal em PDF (só dos próprios dados) | Sim | Sim |
 | CRUD de categorias | Não | Sim |
 | Cadastrar, pesquisar, desativar e reativar usuários | Não | Sim |
 
@@ -94,6 +96,9 @@ A página inicial é o **Painel**, com as receitas, as despesas e o resultado do
 - **Orçamento**: limite de gasto por categoria, mês e ano, com o gasto e a situação (dentro do limite, perto do limite a partir de 80% ou estourado acima de 100%).
 - **Categoria** (só ADMIN): cadastro, pesquisa, alteração e remoção de categorias.
 - **Usuário** (só ADMIN): cadastro com nome, e-mail, senha e papel; pesquisa por nome, e-mail e papel; desativar e reativar. Um usuário desativado não consegue entrar, e o ADMIN não pode desativar a si mesmo.
+- **Relatório → Mensal**: relatório em PDF das receitas e despesas do mês por categoria, com os lançamentos de cada categoria em um sub-relatório. Cada usuário gera só o próprio relatório.
+
+Os relatórios foram feitos no Jaspersoft Studio 7.0.8. Os arquivos de desenho (`.jrxml`) e os compilados (`.jasper`) ficam em `financialmanagement/src/main/resources/reports`.
 
 ### 4. Consultar o banco (opcional)
 

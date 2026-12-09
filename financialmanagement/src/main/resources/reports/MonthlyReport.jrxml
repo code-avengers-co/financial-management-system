@@ -1,0 +1,135 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="MonthlyReport" language="java" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c1c25962-9d25-49d7-a0dc-c070b500ec7a">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="financialdb"/>
+	<style name="Base" default="true" fontName="DejaVu Sans" fontSize="10.0"/>
+	<parameter name="USER_ID" forPrompting="false" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[1L]]></defaultValueExpression>
+	</parameter>
+	<parameter name="MONTH" forPrompting="false" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[11]]></defaultValueExpression>
+	</parameter>
+	<parameter name="YEAR" forPrompting="false" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[2026]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PERIOD" forPrompting="false" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Novembro de 2026"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="USER_NAME" forPrompting="false" class="java.lang.String">
+		<defaultValueExpression><![CDATA["usuario@teste.com"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" forPrompting="false" class="java.lang.String"/>
+	<query language="SQL"><![CDATA[SELECT c.id AS category_id, c.name AS category_name,
+       SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END) AS total_income,
+       SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END) AS total_expense
+FROM public.transaction t
+JOIN public.account a ON a.id = t.id_account
+JOIN public.category c ON c.id = t.id_category
+WHERE a.id_user = $P{USER_ID} AND a.active = true
+  AND EXTRACT(MONTH FROM t.transaction_date) = $P{MONTH}
+  AND EXTRACT(YEAR FROM t.transaction_date) = $P{YEAR}
+GROUP BY c.id, c.name
+ORDER BY c.name]]></query>
+	<field name="category_id" class="java.lang.Long"/>
+	<field name="category_name" class="java.lang.String"/>
+	<field name="total_income" class="java.math.BigDecimal"/>
+	<field name="total_expense" class="java.math.BigDecimal"/>
+	<variable name="TOTAL_INCOME" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{total_income}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<variable name="TOTAL_EXPENSE" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{total_expense}]]></expression>
+		<initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression>
+	</variable>
+	<title height="72">
+		<element kind="staticText" uuid="5610bf47-32a8-4309-84fa-3f1fa53bd8b4" x="0" y="0" width="555" height="28" fontSize="18.0" bold="true">
+			<text><![CDATA[Relatório Mensal]]></text>
+		</element>
+		<element kind="textField" uuid="cae31899-8c42-412f-b740-ec5621d38e95" x="0" y="30" width="555" height="18" fontSize="12.0">
+			<expression><![CDATA[$P{PERIOD}]]></expression>
+		</element>
+		<element kind="textField" uuid="0f300957-65e6-461c-8629-a4712f345eac" x="0" y="48" width="555" height="16" forecolor="#555555">
+			<expression><![CDATA["Usuário: " + $P{USER_NAME}]]></expression>
+		</element>
+		<element kind="line" uuid="c63ec4a5-e66d-4032-a81e-0d78b3650177" x="0" y="68" width="555" height="1"/>
+	</title>
+	<columnHeader height="22">
+		<element kind="staticText" uuid="96e2369e-b665-4fdc-bd86-7a3bdae675de" x="0" y="2" width="275" height="18" bold="true">
+			<text><![CDATA[Categoria]]></text>
+		</element>
+		<element kind="staticText" uuid="4b1f171c-ca36-4e45-b0dc-b3994cd6263b" x="275" y="2" width="140" height="18" bold="true" hTextAlign="Right">
+			<text><![CDATA[Receitas]]></text>
+		</element>
+		<element kind="staticText" uuid="99751eaa-bfc8-4d3c-8914-034fb25c1924" x="415" y="2" width="140" height="18" bold="true" hTextAlign="Right">
+			<text><![CDATA[Despesas]]></text>
+			<box rightPadding="4"/>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="48">
+			<element kind="textField" uuid="284f61aa-35e1-4ea2-9a96-397742c97217" mode="Opaque" x="0" y="2" width="275" height="20" backcolor="#EEEEEE" bold="true" vTextAlign="Middle">
+				<expression><![CDATA[$F{category_name}]]></expression>
+				<box leftPadding="4"/>
+			</element>
+			<element kind="textField" uuid="6ee67e57-5019-48fb-a028-68899e261e03" mode="Opaque" x="275" y="2" width="140" height="20" backcolor="#EEEEEE" pattern="R$ #,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{total_income}]]></expression>
+			</element>
+			<element kind="textField" uuid="fb72cee2-a862-43aa-9c3f-ba8ba776cc90" mode="Opaque" x="415" y="2" width="140" height="20" backcolor="#EEEEEE" pattern="R$ #,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$F{total_expense}]]></expression>
+				<box rightPadding="4"/>
+			</element>
+			<element kind="subreport" uuid="e96bc38b-454d-43e3-b9e2-03be8b28d034" positionType="Float" x="0" y="24" width="555" height="20" removeLineWhenBlank="true">
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<expression><![CDATA[($P{SUBREPORT_DIR} != null ? $P{SUBREPORT_DIR} : "") + "MonthlyReportTransactions.jasper"]]></expression>
+				<parameter name="USER_ID">
+					<expression><![CDATA[$P{USER_ID}]]></expression>
+				</parameter>
+				<parameter name="MONTH">
+					<expression><![CDATA[$P{MONTH}]]></expression>
+				</parameter>
+				<parameter name="YEAR">
+					<expression><![CDATA[$P{YEAR}]]></expression>
+				</parameter>
+				<parameter name="CATEGORY_ID">
+					<expression><![CDATA[$F{category_id}]]></expression>
+				</parameter>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="24">
+		<element kind="textField" uuid="2876b5da-f161-4126-91b7-88e74b158087" x="0" y="6" width="300" height="16" fontSize="8.0" forecolor="#555555">
+			<expression><![CDATA["Gerado em " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="textField" uuid="522c4a67-57d5-4a74-b9a7-f4582c092818" x="375" y="6" width="140" height="16" fontSize="8.0" forecolor="#555555" hTextAlign="Right">
+			<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+		</element>
+		<element kind="textField" uuid="d0ac9c3e-7849-44ad-a49d-c27b093e222c" x="515" y="6" width="40" height="16" fontSize="8.0" forecolor="#555555" evaluationTime="Report">
+			<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+		</element>
+	</pageFooter>
+	<summary height="30">
+		<element kind="line" uuid="2b3663df-fae5-4ee3-8875-fc8a3aa1b67d" x="0" y="4" width="555" height="1"/>
+		<element kind="staticText" uuid="b919f81a-0608-4071-bce5-a256442bf8ed" x="0" y="8" width="275" height="20" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Total do mês]]></text>
+		</element>
+		<element kind="textField" uuid="d419ec96-00f1-4b45-b9f0-fb95f4bf08cc" x="275" y="8" width="140" height="20" bold="true" pattern="R$ #,##0.00" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$V{TOTAL_INCOME}]]></expression>
+		</element>
+		<element kind="textField" uuid="e40785f5-62b5-4e87-b1f4-732cb6d4442a" x="415" y="8" width="140" height="20" bold="true" pattern="R$ #,##0.00" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$V{TOTAL_EXPENSE}]]></expression>
+			<box rightPadding="4"/>
+		</element>
+	</summary>
+	<noData height="72">
+		<element kind="staticText" uuid="969988c7-806f-4194-b55e-79a149c9bce4" x="0" y="0" width="555" height="28" fontSize="18.0" bold="true">
+			<text><![CDATA[Relatório Mensal]]></text>
+		</element>
+		<element kind="textField" uuid="5274df7a-737d-4cb0-9c66-51e9ebd2e4da" x="0" y="30" width="555" height="18" fontSize="12.0">
+			<expression><![CDATA[$P{PERIOD}]]></expression>
+		</element>
+		<element kind="staticText" uuid="58bb229a-41d8-4c97-90c5-ca5870da0eff" x="0" y="52" width="555" height="16" forecolor="#555555">
+			<text><![CDATA[Nenhum lançamento neste mês.]]></text>
+		</element>
+	</noData>
+</jasperReport>
