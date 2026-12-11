@@ -516,13 +516,14 @@ class AppVacinacao {
     static _dispararSweetAlert(e) {
         e.preventDefault();
         const mensagem = e.detail?.ctx?.confirm || e.target.getAttribute('hx-confirm') || "Deseja confirmar esta ação?";
+        const textoBotao = e.target.getAttribute('data-confirm-button') || AppVacinacao.CONFIG.texto.remover;
         Swal.fire({
             title: AppVacinacao.CONFIG.texto.tituloConfirm,
             text: mensagem,
             icon: "warning",
             showCancelButton: true,
             cancelButtonText: AppVacinacao.CONFIG.texto.cancelar,
-            confirmButtonText: AppVacinacao.CONFIG.texto.remover,
+            confirmButtonText: textoBotao,
             confirmButtonColor: "#3085d6",
         }).then((result) => {
             if (result.isConfirmed) {
