@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR"
       layout:decorate="~{layout/layoutpadrao}"
@@ -12,14 +11,13 @@
 </head>
 
 <body>
-
+<!-- conteudo principal -->
 <main layout:fragment="conteudo"
       th:fragment="formulario"
       id="main"
       class="flex items-center justify-center w-full min-h-[75vh] bg-gray-50 px-4 py-10">
 
-    <div class="relative w-full md:w-2/3 lg:w-1/2 rounded-2xl p-8 md:p-10"
-     style="background-color: #f0f4fa; border: 1px solid #dce5f2; box-shadow: 0 8px 25px rgba(33, 36, 66, 0.15);">
+    <div class="relative w-full md:w-2/3 lg:w-1/2 rounded-2xl p-8 md:p-10 bg-[#f0f4fa] border border-[#dce5f2] shadow-[0_8px_25px_rgba(33,36,66,0.15)]">
 
         <div class="text-center mb-8">
             <h1 class="text-3xl font-bold text-gray-800">
@@ -59,8 +57,7 @@
                        autocomplete="username"
                        autofocus
                        required
-                       class="block w-full px-4 py-3 bg-white border border-blue-200 rounded-lg text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition"
-                       style="background-color: white; border: 1px solid #cbd5e1;">
+                       class="block w-full px-4 py-3 bg-white border border-slate-300 rounded-lg text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition"/>
             </div>
 
             <div class="mb-10">
@@ -75,13 +72,11 @@
                        placeholder="Digite sua senha"
                        autocomplete="current-password"
                        required
-                       class="block w-full px-4 py-3 bg-white border border-blue-200 rounded-lg text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition"
-                       style="background-color: white; border: 1px solid #cbd5e1;">
+                       class="block w-full px-4 py-3 bg-white border border-slate-300 rounded-lg text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition"/>
             </div>
 
             <button type="submit"
-                    class="w-full py-3 px-4 rounded-xl font-semibold transition"
-                    style="background-color: #212442; color: white; border: none; cursor: pointer; margin-top: 16px;">
+                    class="w-full mt-4 py-3 px-4 rounded-xl font-semibold text-white bg-[#212442] hover:bg-[#2e3260] cursor-pointer transition">
                 Entrar
             </button>
 
@@ -94,6 +89,6 @@
     </div>
 
 </main>
-
+<!-- !conteudo principal -->
 </body>
 </html>
